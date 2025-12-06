@@ -1,0 +1,114 @@
+<!-- ssaco_loan_system/templates/index.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="display-4 mb-4">Welcome to Ssaco Loan Management</h1>
+        <p class="lead mb-4">Streamline your loan application process with our digital platform</p>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="row g-4">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('customer_register') }}" class="btn btn-light btn-lg w-100">
+                            <i class="fas fa-user-plus me-2"></i>Join Now
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('customer_login') }}" class="btn btn-outline-light btn-lg w-100">
+                            <i class="fas fa-sign-in-alt me-2"></i>Member Login
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('admin_login') }}" class="btn btn-outline-light btn-lg w-100">
+                            <i class="fas fa-cog me-2"></i>Admin Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose Our System?</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-mobile-alt fa-3x text-primary mb-3"></i>
+                        <h5 class="card-title">Apply Anywhere</h5>
+                        <p class="card-text">Apply for loans remotely from your mobile device or computer.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line fa-3x text-success mb-3"></i>
+                        <h5 class="card-title">Track Progress</h5>
+                        <p class="card-text">Monitor your loan application status and payment schedule in real-time.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center">
+                        <i class="fas fa-bell fa-3x text-warning mb-3"></i>
+                        <h5 class="card-title">Smart Reminders</h5>
+                        <p class="card-text">Get automatic payment reminders to avoid late fees.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Loan Plans Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">Available Loan Plans</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-primary text-white text-center">
+                        <h5>Personal Loan</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Interest Rate:</strong> 12% per annum</p>
+                        <p><strong>Amount Range:</strong> UGX 500,000 - 5,000,000</p>
+                        <p><strong>Term:</strong> 6-24 months</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white text-center">
+                        <h5>Car Loan</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Interest Rate:</strong> 10% per annum</p>
+                        <p><strong>Amount Range:</strong> UGX 8,000,000 - 500,000,000</p>
+                        <p><strong>Term:</strong> 12-60 months</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-info text-white text-center">
+                        <h5>School Fees Loan</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Interest Rate:</strong> 9% per annum</p>
+                        <p><strong>Amount Range:</strong> UGX 800,000 - 2,000,000</p>
+                        <p><strong>Term:</strong> 3-12 months</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

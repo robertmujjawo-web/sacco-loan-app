@@ -1,0 +1,180 @@
+<!-- ssaco_loan_system/templates/admin_dashboard.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="fas fa-cog me-2"></i>Admin Dashboard</h2>
+            <p class="text-muted">System overview and management</p>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-primary">{{ total_customers }}</h3>
+                <p class="text-muted">Total Customers</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-success">{{ total_loans }}</h3>
+                <p class="text-muted">Total Loans</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-warning">{{ pending_loans }}</h3>
+                <p class="text-muted">Pending Loans</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-info">UGX {{ "%.2f"|format(total_loan_amount) }}</h3>
+                <p class="text-muted">Total Loan Amount</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Pending Loans -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Pending Loan Applications</h5>
+                </div>
+                <div class="card-body">
+                    {% if pending_loans_details %}
+                        {% for loan in pending_loans_details %}
+                        <div class="border-bottom pb-3 mb-3">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6>{{ loan.name }}</h6>
+                                    <small class="text-muted">{{ loan.email }} | {{ loan.phone }}</small>
+                                    <br>
+                                    <strong>{{ loan.loan_type }} - UGX {{ "%.2f"|format(loan.principal_amount) }}</strong>
+                                    <br>
+                                    <small>Applied: {{ loan.application_date[:10] }}</small>
+                                </div>
+                                <div class="text-end">
+                                    <a href="{{ url_for('process_loan', loan_id=loan.loan_id, action='approve') }}" 
+                                       class="btn btn-success btn-sm">
+                                        <i class="fas fa-check me-1"></i>Approve
+                                    </a>
+                                    <a href="{{ url_for('process_loan', loan_id=loan.loan_id, action='reject') }}" 
+                                       class="btn btn-danger btn-sm">
+                                        <i class="fas fa-times me-1"></i>Reject
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No pending loan applications</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Overdue Payments -->
+       <!-- ssaco_loan_system/templates/admin_dashboard.html -->
+<!-- Overdue Payments Section - Enhanced -->
+<div class="col-md-6">
+    <div class="card">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Overdue Payments</h5>
+            <a href="{{ url_for('overdue_payments_detailed') }}" class="btn btn-sm btn-light">
+                <i class="fas fa-list me-1"></i>View All
+            </a>
+        </div>
+        <div class="card-body">
+            {% if overdue_payments %}
+                {% for payment in overdue_payments %}
+                <div class="border-bottom pb-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ payment.name }}</h6>
+                            <small class="text-muted">{{ payment.loan_type }}</small>
+                            <br>
+                            <strong class="text-danger">UGX {{ "%.2f"|format(payment.amount) }}</strong>
+                            <br>
+                            <small class="text-danger">
+                                <i class="fas fa-clock me-1"></i>
+                                Due: {{ payment.due_date }} 
+                                {% set days_overdue = (today - payment.due_date).days %}
+                                {% if days_overdue > 0 %}
+                                ({{ days_overdue }} day{% if days_overdue > 1 %}s{% endif %} overdue)
+                                {% endif %}
+                            </small>
+                            {% set fine = calculate_overdue_fine(payment.due_date, payment.amount) %}
+                            {% if fine > 0 %}
+                            <br>
+                            <small class="text-warning">
+                                <i class="fas fa-exclamation-circle me-1"></i>
+                                Fine: UGX {{ "%.2f"|format(fine) }}
+                            </small>
+                            {% endif %}
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-danger mb-2">Overdue</span>
+                            <br>
+                            <button class="btn btn-sm btn-outline-primary send-reminder-btn" 
+                                    data-customer="{{ payment.name }}" 
+                                    data-email="{{ payment.email }}">
+                                <i class="fas fa-envelope me-1"></i>Remind
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <p class="text-muted">No overdue payments</p>
+                    <p class="text-muted">All payments are up to date!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- In your admin_dashboard.html, replace the Quick Actions section with this: -->
+
+<!-- Quick Actions - Now Functional -->
+<div class="card mt-4">
+    <div class="card-header bg-info text-white">
+        <h5 class="mb-0"><i class="fas fa-bolt me-2"></i>Quick Actions</h5>
+    </div>
+    <div class="card-body">
+        <div class="d-grid gap-2">
+            <form method="POST" action="{{ url_for('send_payment_reminders') }}" class="d-grid">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="fas fa-envelope me-2"></i>Send Payment Reminders
+                </button>
+            </form>
+            
+            <div class="btn-group w-100" role="group">
+                <button type="button" class="btn btn-outline-success dropdown-toggle" data-bs-toggle="dropdown">
+                    <i class="fas fa-file-export me-2"></i>Generate Reports
+                </button>
+                <ul class="dropdown-menu w-100">
+                    <li><a class="dropdown-item" href="{{ url_for('generate_reports', type='loans') }}">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>Loans Report
+                    </a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('generate_reports', type='payments') }}">
+                        <i class="fas fa-money-bill-wave me-2"></i>Payments Report
+                    </a></li>
+                    <li><a class="dropdown-item" href="{{ url_for('generate_reports', type='customers') }}">
+                        <i class="fas fa-users me-2"></i>Customers Report
+                    </a></li>
+                </ul>
+            </div>
+            
+            <a href="{{ url_for('view_all_customers') }}" class="btn btn-outline-warning">
+                <i class="fas fa-users me-2"></i>View All Customers
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

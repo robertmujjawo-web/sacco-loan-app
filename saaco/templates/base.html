@@ -1,0 +1,118 @@
+<!-- ssaco_loan_system/templates/base.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ssaco Loan Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .navbar-brand { font-weight: bold; }
+        .hero-section { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 100px 0;
+        }
+        .feature-card { transition: transform 0.3s; }
+        .feature-card:hover { transform: translateY(-5px); }
+        .stat-card { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .loan-status-pending { background-color: #fff3cd; color: #856404; }
+        .loan-status-approved { background-color: #d1edff; color: #0c5460; }
+        .loan-status-rejected { background-color: #f8d7da; color: #721c24; }
+        .btn-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <i class="fas fa-hand-holding-usd"></i> Ssaco Loans
+            </a>
+            
+            <div class="navbar-nav ms-auto">
+                {% if session.user_type == 'customer' %}
+                    <a class="nav-link" href="{{ url_for('customer_dashboard') }}">Dashboard</a>
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout ({{ session.customer_name }})</a>
+                {% elif session.user_type == 'admin' %}
+                    <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+                    <a class="nav-link" href="{{ url_for('logout') }}">Logout ({{ session.admin_username }})</a>
+                {% else %}
+                    <a class="nav-link" href="{{ url_for('customer_login') }}">Customer Login</a>
+                    <a class="nav-link" href="{{ url_for('admin_login') }}">Admin Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container mt-3">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main Content -->
+    {% block content %}{% endblock %}
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white text-center py-4 mt-5">
+        <div class="container">
+            <p>&copy; 2025 Ssaco Loan Management System. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
+
+<!-- Add this script to your base.html or admin dashboard -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Send reminder buttons
+    const reminderButtons = document.querySelectorAll('.send-reminder-btn');
+    reminderButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const customerName = this.getAttribute('data-customer');
+            const customerEmail = this.getAttribute('data-email');
+            
+            // Show confirmation dialog
+            if (confirm(`Send payment reminder to ${customerName} (${customerEmail})?`)) {
+                // In a real application, you would make an API call here
+                alert(`Reminder sent to ${customerName}!`);
+                
+                // Visual feedback
+                this.innerHTML = '<i class="fas fa-check me-1"></i>Sent';
+                this.classList.remove('btn-outline-primary');
+                this.classList.add('btn-success');
+                this.disabled = true;
+            }
+        });
+    });
+    
+    // Report generation feedback
+    const reportLinks = document.querySelectorAll('a[href*="generate_reports"]');
+    reportLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            // Show loading feedback
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Generating...';
+            this.disabled = true;
+            
+            // Restore after 2 seconds (for demo)
+            setTimeout(() => {
+                this.innerHTML = originalText;
+                this.disabled = false;
+            }, 2000);
+        });
+    });
+});
+</script>

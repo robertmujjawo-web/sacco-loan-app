@@ -1,0 +1,128 @@
+<!-- ssaco_loan_system/templates/overdue_payments.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a></li>
+                    <li class="breadcrumb-item active">Overdue Payments</li>
+                </ol>
+            </nav>
+            
+            <div class="card">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>Overdue Payments Details
+                    </h4>
+                </div>
+                <div class="card-body">
+                    {% if overdue_payments %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Customer</th>
+                                    <th>Loan Type</th>
+                                    <th>Amount Due</th>
+                                    <th>Due Date</th>
+                                    <th>Days Overdue</th>
+                                    <th>Calculated Fine</th>
+                                    <th>Contact</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in overdue_payments %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ payment.name }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ payment.email }}</small>
+                                        <br>
+                                        <small>{{ payment.phone }}</small>
+                                    </td>
+                                    <td>{{ payment.loan_type }}</td>
+                                    <td>
+                                        <strong class="text-danger">UGX {{ "%.2f"|format(payment.amount) }}</strong>
+                                    </td>
+                                    <td>{{ payment.due_date }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">{{ payment.days_overdue|int }} days</span>
+                                    </td>
+                                    <td>
+                                        {% set fine = calculate_overdue_fine(payment.due_date, payment.amount) %}
+                                        {% if fine > 0 %}
+                                        <strong class="text-warning">UGX {{ "%.2f"|format(fine) }}</strong>
+                                        {% else %}
+                                        <span class="text-muted">No fine</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary send-reminder-btn"
+                                                data-customer="{{ payment.name }}"
+                                                data-email="{{ payment.email }}">
+                                            <i class="fas fa-envelope me-1"></i>Email
+                                        </button>
+                                        <br>
+                                        <small class="text-muted">{{ payment.phone }}</small>
+                                    </td>
+                                    <td>
+                                        <div class="btn-group">
+                                            <button class="btn btn-sm btn-success">
+                                                <i class="fas fa-check me-1"></i>Mark Paid
+                                            </button>
+                                            <button class="btn btn-sm btn-warning">
+                                                <i class="fas fa-phone me-1"></i>Call
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Summary Statistics -->
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="card text-white bg-danger">
+                                <div class="card-body text-center">
+                                    <h4>{{ overdue_payments|length }}</h4>
+                                    <p>Total Overdue</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-warning">
+                                <div class="card-body text-center">
+                                    <h4>UGX {{ "%.2f"|format(overdue_payments|sum(attribute='amount')) }}</h4>
+                                    <p>Total Amount Due</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card text-white bg-info">
+                                <div class="card-body text-center">
+                                    <h4>{{ (overdue_payments|max(attribute='days_overdue')).days_overdue|int }}</h4>
+                                    <p>Max Days Overdue</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                        <p class="text-muted">No overdue payments found.</p>
+                        <p class="text-muted">All payments are up to date!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

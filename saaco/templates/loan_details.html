@@ -1,0 +1,140 @@
+<!-- ssaco_loan_system/templates/loan_details.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('customer_dashboard') }}">Dashboard</a></li>
+                    <li class="breadcrumb-item active">Loan Details #{{ loan.loan_id }}</li>
+                </ol>
+            </nav>
+            
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>
+                        Loan Details - {{ loan.loan_type }}
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- Loan Information -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5>Loan Information</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Loan ID:</th>
+                                    <td>#{{ loan.loan_id }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Loan Type:</th>
+                                    <td>{{ loan.loan_type }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Principal Amount:</th>
+                                    <td>UGX {{ "%.2f"|format(loan.principal_amount) }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Interest Rate:</th>
+                                    <td>{{ "%.1f"|format(loan.interest_rate * 100) }}% per annum</td>
+                                </tr>
+                                <tr>
+                                    <th>Term:</th>
+                                    <td>{{ loan.term_months }} months</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Status Information</h5>
+                            <table class="table table-bordered">
+                                <tr>
+                                    <th>Status:</th>
+                                    <td>
+                                        <span class="badge 
+                                            {% if loan.status == 'Pending' %}loan-status-pending
+                                            {% elif loan.status == 'Approved' %}loan-status-approved
+                                            {% else %}loan-status-rejected{% endif %}">
+                                            {{ loan.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Application Date:</th>
+                                    <td>{{ loan.application_date }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Approval Date:</th>
+                                    <td>{{ loan.approval_date or 'Not approved yet' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Monthly Payment:</th>
+                                    <td>
+                                        {% if payments %}
+                                            UGX {{ "%.2f"|format(payments[0].amount) }}
+                                        {% else %}
+                                            N/A
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Payment Schedule -->
+                    <h5 class="mb-3">Payment Schedule</h5>
+                    {% if payments %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Payment #</th>
+                                    <th>Due Date</th>
+                                    <th>Amount (UGX)</th>
+                                    <th>Status</th>
+                                    <th>Payment Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for payment in payments %}
+                                <tr>
+                                    <td>{{ loop.index }}</td>
+                                    <td>{{ payment.due_date }}</td>
+                                    <td>{{ "%.2f"|format(payment.amount) }}</td>
+                                    <td>
+                                        <span class="badge {% if payment.status == 'Paid' %}bg-success{% else %}bg-warning{% endif %}">
+                                            {{ payment.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ payment.payment_date or 'Not paid' }}</td>
+                                    <td>
+                                        {% if payment.status == 'Pending' %}
+                                        <form method="POST" action="{{ url_for('make_payment', payment_id=payment.payment_id) }}">
+                                            <button type="submit" class="btn btn-success btn-sm">
+                                                <i class="fas fa-money-bill-wave me-1"></i>Pay Now
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-muted">Paid</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No payment schedule available.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

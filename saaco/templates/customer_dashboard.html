@@ -1,0 +1,162 @@
+<!-- ssaco_loan_system/templates/customer_dashboard.html -->
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2><i class="fas fa-tachometer-alt me-2"></i>Customer Dashboard</h2>
+            <p class="text-muted">Welcome back, {{ session.customer_name }}!</p>
+        </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-primary">{{ loans|length }}</h3>
+                <p class="text-muted">Total Loans</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-success">{{ loans|selectattr("status", "equalto", "Approved")|list|length }}</h3>
+                <p class="text-muted">Approved Loans</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-warning">{{ loans|selectattr("status", "equalto", "Pending")|list|length }}</h3>
+                <p class="text-muted">Pending Loans</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card text-center">
+                <h3 class="text-danger">{{ upcoming_payments|length }}</h3>
+                <p class="text-muted">Upcoming Payments</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Apply for Loan -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Apply for New Loan</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('apply_loan') }}">
+                        <div class="mb-3">
+                            <label class="form-label">Loan Type</label>
+                            <select name="loan_type" class="form-select" required>
+                                <option value="">Select Loan Type</option>
+                                {% for plan in payment_plans %}
+                                <option value="{{ plan.plan_name }}">{{ plan.plan_name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Amount (UGX)</label>
+                            <input type="number" name="principal_amount" class="form-control" min="500" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Term (Months)</label>
+                            <input type="number" name="term_months" class="form-control" min="1" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Application
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Upcoming Payments -->
+            <div class="card mt-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Upcoming Payments</h5>
+                </div>
+                <div class="card-body">
+                    {% if upcoming_payments %}
+                        {% for payment in upcoming_payments %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 border-bottom">
+                            <div>
+                                <small class="text-muted">{{ payment.loan_type }}</small>
+                                <br>
+                                <strong>UGX {{ "%.2f"|format(payment.amount) }}</strong>
+                                <br>
+                                <small>Due: {{ payment.due_date }}</small>
+                            </div>
+                            <form method="POST" action="{{ url_for('make_payment', payment_id=payment.payment_id) }}">
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="fas fa-money-bill-wave me-1"></i>Pay
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No upcoming payments</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan History -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Loan History</h5>
+                </div>
+                <div class="card-body">
+                    {% if loans %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Loan ID</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Applied Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for loan in loans %}
+                                <tr>
+                                    <td>#{{ loan.loan_id }}</td>
+                                    <td>{{ loan.loan_type }}</td>
+                                    <td>UGX {{ "%.2f"|format(loan.principal_amount) }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if loan.status == 'Pending' %}loan-status-pending
+                                            {% elif loan.status == 'Approved' %}loan-status-approved
+                                            {% else %}loan-status-rejected{% endif %}">
+                                            {{ loan.status }}
+                                        </span>
+                                    </td>
+                                    <td>{{ loan.application_date[:10] }}</td>
+                                    <td>
+                                        <a href="{{ url_for('loan_details', loan_id=loan.loan_id) }}" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-folder-open fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No loan applications yet.</p>
+                        <p>Apply for your first loan using the form on the left.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
